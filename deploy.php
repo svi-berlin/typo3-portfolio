@@ -41,6 +41,13 @@ host('staging')
     ->setDeployPath('/var/www/typo3-staging')
     ->set('php_bin', 'php');
 
+// 2. Live-Hosting auf Uberspace
+host('production')
+    ->setHostname('lupus.uberspace.de')
+    ->setRemoteUser('vits')
+    ->setDeployPath('~/typo3-deploy')
+    ->set('php_bin', 'php');
+
 desc('Update TYPO3 database schema');
 task('typo3:database:updateschema', function () {
     run('cd {{release_path}} && {{php_bin}} vendor/bin/typo3 database:updateschema');
