@@ -7,9 +7,13 @@ namespace Deployer;
 require 'recipe/typo3.php';
 
 set('application', 'typo3-portfolio');
-// Hinweis: Du kannst hier entweder deine GitHub-URL oder für Offline-Tests das lokale Repo '/var/www/html' eintragen
-set('repository', '/var/www/html');
+set('repository', 'https://github.com/svi-berlin/typo3-portfolio.git');
 set('keep_releases', 3);
+set('writable_mode', 'chmod');
+set('http_user', 'www-data');
+set('http_group', 'www-data');
+
+
 
 add('shared_files', [
     '.env',
@@ -25,9 +29,15 @@ add('writable_dirs', [
     'var',
 ]);
 
-// Lokaler Staging-Server im DDEV-Container
-localhost('staging')
-    ->setDeployPath('/var/www/html/.deploy-test')
+set('writable_chmod_mode', '2775');
+
+
+// Separater Ubuntu-Staging-Container via SSH (Port 2222)
+host('staging')
+    ->setHostname('host.docker.internal')
+    ->setPort(2222)
+    ->setRemoteUser('deploy')
+    ->setDeployPath('/var/www/typo3-staging')
     ->set('php_bin', 'php');
 
 desc('Update TYPO3 database schema');

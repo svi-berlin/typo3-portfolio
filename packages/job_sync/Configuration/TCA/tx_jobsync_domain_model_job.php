@@ -20,7 +20,6 @@ return [
             'starttime' => 'starttime',
             'endtime' => 'endtime',
         ],
-        'searchFields' => 'external_id,title,company,location,description',
         'iconfile' => 'EXT:job_sync/Resources/Public/Icons/Extension.svg',
     ],
     'types' => [

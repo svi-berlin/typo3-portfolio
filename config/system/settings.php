@@ -8,23 +8,26 @@ return [
             'options' => [],
         ],
     ],
+
+
     'DB' => [
         'Connections' => [
             'Default' => [
                 'charset' => 'utf8mb4',
-                'dbname' => 'db',
-                'defaultTableOptions' => [
+                'dbname' => getenv('TYPO3_DB_DBNAME') ?: 'db',
+                'driver' => getenv('TYPO3_DB_DRIVER') ?: 'mysqli',
+                'host' => getenv('TYPO3_DB_HOST') ?: 'db',
+                'password' => getenv('TYPO3_DB_PASSWORD') ?: 'db',
+                'port' => (int)(getenv('TYPO3_DB_PORT') ?: 3306),
+                'tableoptions' => [
                     'charset' => 'utf8mb4',
-                    'collation' => 'utf8mb4_unicode_ci',
+                    'collate' => 'utf8mb4_unicode_ci',
                 ],
-                'driver' => 'mysqli',
-                'host' => 'db',
-                'password' => 'db',
-                'port' => 3306,
-                'user' => 'db',
+                'user' => getenv('TYPO3_DB_USERNAME') ?: 'db',
             ],
         ],
     ],
+
     'EXTENSIONS' => [
         'backend' => [
             'backendFavicon' => '',

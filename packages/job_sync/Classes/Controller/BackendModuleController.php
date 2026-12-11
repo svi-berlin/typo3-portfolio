@@ -54,10 +54,13 @@ final readonly class BackendModuleController
         return $view->renderResponse('Backend/Index');
     }
 
+
     public function syncAction(ServerRequestInterface $request): ResponseInterface
     {
         $pageId = (int)($request->getQueryParams()['id'] ?? 1);
-        $limit = max(1, min(50, (int)($request->getParsedBody()['limit'] ?? 10)));
+        $parsedBody = $request->getParsedBody();
+        $rawLimit = is_array($parsedBody) ? ($parsedBody['limit'] ?? 10) : 10;
+        $limit = max(1, min(50, is_numeric($rawLimit) ? (int)$rawLimit : 10));
 
         try {
             $result = $this->importService->import($pageId, $limit);
