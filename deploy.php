@@ -17,6 +17,7 @@ set('http_group', 'www-data');
 
 add('shared_files', [
     '.env',
+    'config/system/settings.php',
     'config/system/additional.php',
 ]);
 add('shared_dirs', [
