@@ -1,66 +1,55 @@
-# TYPO3 CMS Base Distribution
+# TYPO3 Backend Portfolio – `job_sync` Extension
 
-Get going quickly with TYPO3 CMS.
+[![CI](https://github.com)](https://github.com)
 
-## Prerequisites
+Ein vollständiges TYPO3 v14 Referenzprojekt mit einer eigenen Composer-Extension (`stephanvits/job-sync`), automatisierter Code-Qualitätssicherung und Zero-Downtime-Deployment.
 
-* PHP 8.2
-* [Composer](https://getcomposer.org/download/)
+## Architektur & Backend-Highlights
 
-## Quickstart
+- **Moderne TYPO3-Basis:** Composer-basiertes Setup mit lokalem Path-Repository (`packages/job_sync`), strikter Typisierung (`declare(strict_types=1)`) und Dependency Injection via `Services.yaml` & PHP-Attributen.
+- **API-Integration & Datenhaltung:** `JobImportService` ruft externe Stellendaten über den TYPO3 PSR-18 `RequestFactory`-Client ab, generiert sprechende URLs via `SlugHelper` und synchronisiert Datensätze idempotent über den `ConnectionPool`.
+- **CLI & Scheduler:** Symfony Console Command (`vendor/bin/typo3 jobsync:import <pid> --limit=10`), nutzbar sowohl über Cronjobs als auch im TYPO3-Planer (Scheduler).
+- **PSR-14 Events & Cache-Invalidierung:** Eigenes `AfterJobsImportedEvent` inklusive `AfterJobsImportedListener` (`#[AsEventListener]`), der gezielt Page-Caches per Cache-Tag (`pageId_<PID>`) invalidiert und Import-Statistiken protokolliert.
+- **Custom Backend-Modul:** Eigenes Modul unter *Web / Content → Job Sync* (`ModuleTemplateFactory`) zur Übersicht importierter Datensätze und zum manuellen Anstoßen des Imports per CSRF-geschützter POST-Action.
+- **Qualitätssicherung & CI:** Statische Code-Analyse mit **PHPStan (Level 8)** sowie **Unit- und Functional-Tests** über das `typo3/testing-framework` (automatisiert via GitHub Actions).
+- **Zero-Downtime-Deployment:** Release-basiertes Deployment mit **Deployer (`deployer/deployer`)** inklusive automatischem `database:updateschema` und `cache:flush`.
 
-* `composer create-project typo3/cms-base-distribution project-name ^13`
-* `cd project-name`
-
-Note that this distribution installs most, but not all of the TYPO3 CMS core extensions.
-Depending on your need you might also want to install other TYPO3 extensions from
-[packagist.org](https://packagist.org/?type=typo3-cms-framework).
-
-### Setup
-
-To start an interactive installation, you can do so by executing the following
-command and then follow the wizard:
+## Lokales Setup (DDEV)
 
 ```bash
-composer exec typo3 setup
+# 1. Container starten
+ddev start
+
+# 2. Dependencies installieren
+ddev composer install
+
+# 3. Datenbank-Schema aktualisieren & Cache leeren
+ddev typo3 database:updateschema
+ddev typo3 cache:flush
+
+# 4. Beispiel-Import ausführen (auf Storage-PID 1)
+ddev typo3 jobsync:import 1 --limit=10
 ```
 
-### Setup unattended (optional)
-
-If you're a more advanced user, you might want to leverage the unattended installation.
-To do this, you need to execute the following command and substitute the arguments
-with your own environment configuration.
+## Tests & Code-Qualität ausführen
 
 ```bash
-export TYPO3_SETUP_ADMIN_PASSWORD=$(tr -dc "_A-Za-z0-9#=$()/" < /dev/urandom | head -c24)
-composer exec -- typo3 setup \
-    --no-interaction \
-    --server-type=other \
-    --driver=sqlite \
-    --admin-username=admin \
-    --admin-email="info@example.com" \
-    --project-name="My TYPO3 Project" \
-    --create-site="http://localhost:8000/"
-echo "Admin password: ${TYPO3_SETUP_ADMIN_PASSWORD}"
+# PHPStan (Level 8)
+ddev exec vendor/bin/phpstan analyse -c packages/job_sync/phpstan.neon
+
+# Unit Tests
+ddev exec vendor/bin/phpunit -c vendor/typo3/testing-framework/Resources/Core/Build/UnitTests.xml packages/job_sync/Tests/Unit
+
+# Functional Tests
+ddev exec -s web bash -c "typo3DatabaseName=db typo3DatabaseHost=db typo3DatabaseUsername=root typo3DatabasePassword=root vendor/bin/phpunit --display-all-issues -c vendor/typo3/testing-framework/Resources/Core/Build/FunctionalTests.xml packages/job_sync/Tests/Functional"
 ```
 
-### Development server
+## Deployment
 
-While it's advised to use a more sophisticated web server such as
-Apache 2 or Nginx, you can instantly run the project by using PHPs` built-in
-[web server](https://secure.php.net/manual/en/features.commandline.webserver.php).
+Das Projekt nutzt **Deployer** (`deploy.php`) für atomare Releases (`releases/`, `shared/`, `current`-Symlink):
 
-* `TYPO3_CONTEXT=Development php -S localhost:8000 -t public`
-* open your browser at "http://localhost:8000"
+```bash
+ddev exec vendor/bin/dep deploy staging
+```
 
-Please be aware that the built-in web server is single threaded and only meant
-to be used for development.
-
-##  Next steps
-
-* [Getting Started with TYPO3](https://docs.typo3.org/permalink/t3start:start)
-* [Create a Site Package](https://docs.typo3.org/permalink/t3sitepackage:start)
-
-## License
-
-GPL-2.0 or later
+# typo3-portfolio
