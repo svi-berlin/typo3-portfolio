@@ -15,6 +15,7 @@
         "sort-packages": true
     },
     "require": {
+        "bk2k/bootstrap-package": "^16.0",
         "helhum/dotenv-connector": "^3.2",
         "helhum/typo3-console": "^9.0",
         "stephanvits/job-sync": "@dev",
